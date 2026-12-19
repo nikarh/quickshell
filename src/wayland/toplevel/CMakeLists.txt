@@ -1,6 +1,8 @@
 qt_add_library(quickshell-wayland-toplevel-management STATIC
 	wlr_toplevel.cpp
 	qml.cpp
+	ext_toplevel.cpp
+	ext_qml.cpp
 )
 
 qt_add_qml_module(quickshell-wayland-toplevel-management
@@ -19,7 +21,7 @@ wl_proto(wlp-foreign-toplevel wlr-foreign-toplevel-management-unstable-v1 "${CMA
 
 target_link_libraries(quickshell-wayland-toplevel-management PRIVATE
 	Qt::Quick Qt::WaylandClient Qt::WaylandClientPrivate wayland-client
-	wlp-foreign-toplevel
+	wlp-foreign-toplevel wlp-ext-foreign-toplevel
 )
 
 qs_module_pch(quickshell-wayland-toplevel-management SET large)

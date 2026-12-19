@@ -4,6 +4,7 @@ headers = [
 	"wlr_layershell/wlr_layershell.hpp",
 	"session_lock.hpp",
 	"toplevel/qml.hpp",
+	"toplevel/ext_qml.hpp",
 	"screencopy/view.hpp",
 	"idle_inhibit/inhibitor.hpp",
 	"idle_notify/monitor.hpp",

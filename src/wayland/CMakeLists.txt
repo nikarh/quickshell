@@ -71,6 +71,12 @@ function (wl_proto target name dir)
 	target_compile_options(wl-proto-${name}-wl PRIVATE ${wayland_CFLAGS})
 endfunction()
 
+# protocols shared between modules
+
+if (WAYLAND_TOPLEVEL_MANAGEMENT OR SCREENCOPY_ICC)
+	wl_proto(wlp-ext-foreign-toplevel ext-foreign-toplevel-list-v1 "${WAYLAND_PROTOCOLS}/staging/ext-foreign-toplevel-list")
+endif()
+
 # -----
 
 qt_add_library(quickshell-wayland STATIC
