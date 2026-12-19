@@ -79,7 +79,7 @@ protected:
 private slots:
 	void onCaptureSourceDestroyed();
 	void onFrameCaptured();
-	void destroyContextWithUpdate() { this->destroyContext(); }
+	void onContextStopped();
 	void onBuffersReady();
 
 private:

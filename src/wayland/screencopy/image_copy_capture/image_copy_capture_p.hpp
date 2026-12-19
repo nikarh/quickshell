@@ -4,6 +4,7 @@
 
 #include <qrect.h>
 #include <qtclasshelpermacros.h>
+#include <qtypes.h>
 #include <qwayland-ext-image-copy-capture-v1.h>
 
 #include "../manager.hpp"
@@ -44,6 +45,9 @@ private:
 	buffer::WlBufferRequest request;
 	bool statePending = true;
 	bool capturePending = false;
+	// incremented with each set of buffer constraints, to tell if they changed since a frame was made
+	quint32 constraintsSerial = 0;
+	quint32 frameConstraintsSerial = 0;
 	QRect damage;
 	QRect lastDamage;
 };

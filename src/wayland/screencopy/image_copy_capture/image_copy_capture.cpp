@@ -10,6 +10,7 @@
 #include <qwayland-ext-image-copy-capture-v1.h>
 #include <qwaylandclientextension.h>
 #include <sys/types.h>
+#include <wayland-ext-image-capture-source-v1-client-protocol.h>
 #include <wayland-ext-image-copy-capture-v1-client-protocol.h>
 #include <wayland-util.h>
 
@@ -30,12 +31,13 @@ IccScreencopyContext::IccScreencopyContext(::ext_image_copy_capture_session_v1* 
     : IccCaptureSession(session) {}
 
 IccScreencopyContext::~IccScreencopyContext() {
-	if (this->IccCaptureSession::object()) {
-		this->IccCaptureSession::destroy();
-	}
-
+	// The frame belongs to the session, so it goes first.
 	if (this->IccCaptureFrame::object()) {
 		this->IccCaptureFrame::destroy();
+	}
+
+	if (this->IccCaptureSession::object()) {
+		this->IccCaptureSession::destroy();
 	}
 }
 
@@ -93,6 +95,7 @@ void IccScreencopyContext::ext_image_copy_capture_session_v1_dmabuf_format(
 
 void IccScreencopyContext::ext_image_copy_capture_session_v1_done() {
 	this->statePending = false;
+	this->constraintsSerial++;
 
 	if (this->capturePending) {
 		this->doCapture();
@@ -123,6 +126,7 @@ void IccScreencopyContext::doCapture() {
 		return;
 	}
 
+	this->frameConstraintsSerial = this->constraintsSerial;
 	this->IccCaptureFrame::init(this->IccCaptureSession::create_frame());
 	this->IccCaptureFrame::attach_buffer(backbuffer->buffer());
 
@@ -179,10 +183,24 @@ void IccScreencopyContext::ext_image_copy_capture_frame_v1_ready() {
 }
 
 void IccScreencopyContext::ext_image_copy_capture_frame_v1_failed(uint32_t reason) {
+	// The frame must be destroyed after a failure, and another one can't be created before.
+	this->IccCaptureFrame::destroy();
+	this->damage = QRect();
+
 	switch (static_cast<IccCaptureFrame::failure_reason>(reason)) {
 	case IccCaptureFrame::failure_reason_buffer_constraints:
-		qFatal(logIcc) << "Got a buffer_constraints failure, however the buffer matches the last sent "
-		                  "size. There is a bug in quickshell or your compositor.";
+		// The constraints changed after the buffer was attached, such as when a window is resized.
+		// The new ones are sent before this event, so the next frame will use them.
+		if (this->frameConstraintsSerial != this->constraintsSerial || this->statePending) {
+			qCDebug(logIcc) << "Buffer constraints changed during capture, capturing again for" << this;
+			this->captureFrame();
+		} else {
+			qCWarning(logIcc) << "Got a buffer_constraints failure, however the buffer matches the last "
+			                     "sent constraints. There is a bug in quickshell or your compositor. "
+			                     "Ending recording for"
+			                  << this;
+			emit this->stopped();
+		}
 		break;
 	case IccCaptureFrame::failure_reason_stopped:
 		// Handled in the ExtCaptureSession handler.
@@ -203,10 +221,21 @@ IccManager* IccManager::instance() {
 
 ScreencopyContext*
 IccManager::createSession(::ext_image_capture_source_v1* source, bool paintCursors) {
+	if (!this->isActive()) {
+		qCWarning(logIcc) << "Cannot capture, as the compositor does not support "
+		                     "ext-image-copy-capture-v1.";
+		ext_image_capture_source_v1_destroy(source);
+		return nullptr;
+	}
+
 	auto* session = this->create_session(
 	    source,
 	    paintCursors ? QtWayland::ext_image_copy_capture_manager_v1::options_paint_cursors : 0
 	);
+
+	// The session stays valid without its source.
+	ext_image_capture_source_v1_destroy(source);
+
 	return new IccScreencopyContext(session);
 }
 

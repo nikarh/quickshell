@@ -55,6 +55,7 @@ void ScreencopyView::setCaptureSource(QObject* captureSource) {
 void ScreencopyView::onCaptureSourceDestroyed() {
 	this->mCaptureSource = nullptr;
 	this->destroyContext();
+	emit this->captureSourceChanged();
 }
 
 void ScreencopyView::setPaintCursors(bool paintCursors) {
@@ -90,7 +91,7 @@ void ScreencopyView::createContext() {
 	    this->context,
 	    &ScreencopyContext::stopped,
 	    this,
-	    &ScreencopyView::destroyContextWithUpdate
+	    &ScreencopyView::onContextStopped
 	);
 
 	QObject::connect(
@@ -101,6 +102,11 @@ void ScreencopyView::createContext() {
 	);
 
 	this->context->captureFrame();
+}
+
+void ScreencopyView::onContextStopped() {
+	this->destroyContext();
+	emit this->stopped();
 }
 
 void ScreencopyView::destroyContext(bool update) {

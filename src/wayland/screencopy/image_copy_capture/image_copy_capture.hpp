@@ -13,6 +13,7 @@ class IccManager
     : public QWaylandClientExtensionTemplate<IccManager>
     , public QtWayland::ext_image_copy_capture_manager_v1 {
 public:
+	// Takes ownership of the source, which is destroyed once the session is created.
 	ScreencopyContext* createSession(::ext_image_capture_source_v1* source, bool paintCursors);
 
 	static IccManager* instance();
