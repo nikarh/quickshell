@@ -16,6 +16,11 @@
 #include "wlr_screencopy/wlr_screencopy.hpp"
 #endif
 
+#if SCREENCOPY_ICC_TOPLEVEL
+#include "../toplevel/ext_qml.hpp"
+#include "../toplevel/ext_toplevel.hpp"
+#endif
+
 #if SCREENCOPY_HYPRLAND_TOPLEVEL
 #include "../toplevel/qml.hpp"
 #include "hyprland_screencopy/hyprland_screencopy.hpp"
@@ -40,6 +45,13 @@ ScreencopyContext* ScreencopyManager::createContext(QObject* object, bool paintC
 				return manager->captureOutput(screen->screen, paintCursors);
 			}
 		}
+#endif
+#if SCREENCOPY_ICC_TOPLEVEL
+	} else if (auto* toplevel = qobject_cast<toplevel::ForeignToplevel*>(object)) {
+		return icc::IccToplevelSourceManager::instance()->captureToplevel(
+		    toplevel->implHandle()->object(),
+		    paintCursors
+		);
 #endif
 #if SCREENCOPY_HYPRLAND_TOPLEVEL
 	} else if (auto* toplevel = qobject_cast<toplevel::Toplevel*>(object)) {

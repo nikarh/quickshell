@@ -10,6 +10,7 @@
 #include <qwayland-ext-image-copy-capture-v1.h>
 #include <qwaylandclientextension.h>
 #include <sys/types.h>
+#include <wayland-ext-foreign-toplevel-list-v1-client-protocol.h>
 #include <wayland-ext-image-capture-source-v1-client-protocol.h>
 #include <wayland-ext-image-copy-capture-v1-client-protocol.h>
 #include <wayland-util.h>
@@ -256,6 +257,31 @@ ScreencopyContext* IccOutputSourceManager::captureOutput(QScreen* screen, bool p
 	    this->create_source(waylandScreen->output()),
 	    paintCursors
 	);
+}
+
+IccToplevelSourceManager::IccToplevelSourceManager(): QWaylandClientExtensionTemplate(1) {
+	this->initialize();
+}
+
+IccToplevelSourceManager* IccToplevelSourceManager::instance() {
+	static auto* instance = new IccToplevelSourceManager();
+	return instance;
+}
+
+ScreencopyContext* IccToplevelSourceManager::captureToplevel(
+    ::ext_foreign_toplevel_handle_v1* handle,
+    bool paintCursors
+) {
+	if (!this->isActive()) {
+		qCWarning(logIcc) << "Cannot capture a window, as the compositor does not support "
+		                     "ext-foreign-toplevel-image-capture-source-manager-v1.";
+		return nullptr;
+	}
+
+	if (!handle) return nullptr;
+
+	// If the window was closed in the meantime, the session is stopped right away.
+	return IccManager::instance()->createSession(this->create_source(handle), paintCursors);
 }
 
 } // namespace qs::wayland::screencopy::icc

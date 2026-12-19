@@ -18,6 +18,13 @@ if (SCREENCOPY_ICC)
 	list(APPEND SCREENCOPY_MODULES quickshell-wayland-screencopy-icc)
 endif()
 
+# windows from ext-foreign-toplevel-list, captured with image copy capture
+if (SCREENCOPY_ICC AND WAYLAND_TOPLEVEL_MANAGEMENT)
+	set(SCREENCOPY_ICC_TOPLEVEL ON)
+else()
+	set(SCREENCOPY_ICC_TOPLEVEL OFF)
+endif()
+
 if (SCREENCOPY_WLR)
 	add_subdirectory(wlr_screencopy)
 	list(APPEND SCREENCOPY_MODULES quickshell-wayland-screencopy-wlr)

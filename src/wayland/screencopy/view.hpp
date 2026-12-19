@@ -25,6 +25,10 @@ class ScreencopyView: public QQuickItem {
 	///   or both `ext-image-copy-capture-v1` and `ext-capture-source-v1`.
 	/// - @@Quickshell.Wayland.Toplevel - A toplevel window.
 	///   Requires a compositor that supports `hyprland-toplevel-export-v1`.
+	/// - @@Quickshell.Wayland.ForeignToplevel - A toplevel window.
+	///   Requires a compositor that supports `ext-image-copy-capture-v1` and
+	///   `ext-foreign-toplevel-image-capture-source-manager-v1`, such as sway.
+	///   When the window is closed, this property becomes null and the image is cleared.
 	Q_PROPERTY(QObject* captureSource READ captureSource WRITE setCaptureSource NOTIFY captureSourceChanged);
 	/// If true, the system cursor will be painted on the image. Defaults to false.
 	Q_PROPERTY(bool paintCursor READ paintCursors WRITE setPaintCursors NOTIFY paintCursorsChanged);

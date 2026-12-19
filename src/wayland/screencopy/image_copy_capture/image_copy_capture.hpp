@@ -4,6 +4,7 @@
 #include <qwayland-ext-image-capture-source-v1.h>
 #include <qwayland-ext-image-copy-capture-v1.h>
 #include <qwaylandclientextension.h>
+#include <wayland-ext-foreign-toplevel-list-v1-client-protocol.h>
 
 #include "../manager.hpp"
 
@@ -32,6 +33,18 @@ public:
 
 private:
 	explicit IccOutputSourceManager();
+};
+
+class IccToplevelSourceManager
+    : public QWaylandClientExtensionTemplate<IccToplevelSourceManager>
+    , public QtWayland::ext_foreign_toplevel_image_capture_source_manager_v1 {
+public:
+	ScreencopyContext* captureToplevel(::ext_foreign_toplevel_handle_v1* handle, bool paintCursors);
+
+	static IccToplevelSourceManager* instance();
+
+private:
+	explicit IccToplevelSourceManager();
 };
 
 } // namespace qs::wayland::screencopy::icc
